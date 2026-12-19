@@ -23,10 +23,16 @@ public class MainActivity extends AppCompatActivity {
         EditText etScript = findViewById(R.id.etScript);
         Button btnStart = findViewById(R.id.btnStart);
 
-        String defaultScript = "getgenv().script_mode = \"FARM\"\n" +
-                "task.spawn(function()\n" +
-                "    loadstring(game:HttpGet(\"https://githubusercontent.com\"))()\n" +
-                "end)";
+        // 1. رقم ماب BlockSpin جاهز تلقائياً
+        etPlaceId.setText("104715542330896");
+
+        // 2. حزمة الحساب الواحد جاهزة تلقائياً
+        etPackages.setText("com.roblox.client");
+
+        // 3. كود السكربت الكامل جاهز بدون اختصار
+        String defaultScript = "getgenv().script_mode = \"FARM\" -- PVP, FARM\n" +
+                "local url = \"https://raw.githubusercontent.\" .. \"com/hermanos-dev/hermanos-hub/refs/heads/main/Loader.lua\"\n" +
+                "loadstring(game:HttpGet(url))()";
         etScript.setText(defaultScript);
 
         requestPermissionsIfNeeded();
