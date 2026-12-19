@@ -5,10 +5,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fix XML files cleanly
+      - name: Generate Clean XML Files
         run: |
           NS="http://""schemas.android"".""com/apk/res/android"
-          sed -i "s|http://android.com|$NS|g" app/src/main/AndroidManifest.xml
+          mkdir -p app/src/main/res/layout
+
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="NS_PLACEHOLDER">
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+              <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+              <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+              <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+              <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+              <application android:label="Android RoALT" android:theme="@style/Theme.AppCompat.NoActionBar">
+                  <activity android:name=".MainActivity" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+                  <service android:name=".AccountManagerService" android:foregroundServiceType="dataSync" />
+              </application>
+          </manifest>
+          EOF
+
           cat << 'EOF' > app/src/main/res/layout/activity_main.xml
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="NS_PLACEHOLDER"
@@ -68,7 +90,10 @@ jobs:
                   android:textSize="16sp"/>
           </LinearLayout>
           EOF
+
+          sed -i "s|NS_PLACEHOLDER|$NS|g" app/src/main/AndroidManifest.xml
           sed -i "s|NS_PLACEHOLDER|$NS|g" app/src/main/res/layout/activity_main.xml
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
