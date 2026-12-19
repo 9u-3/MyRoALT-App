@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://android.com"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:background="#121212">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Android RoALT Manager"
+        android:textColor="#00E676"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="20dp"/>
+
+    <EditText
+        android:id="@+id/etPlaceId"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="رقم الماب (Place ID)"
+        android:text="2753915549"
+        android:textColor="#FFFFFF"
+        android:textColorHint="#888888"
+        android:backgroundTint="#00E676"
+        android:inputType="number"
+        android:layout_marginBottom="15dp"/>
+
+    <EditText
+        android:id="@+id/etPackages"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="حزم الحسابات (افصل بينها بفاصلة)"
+        android:text="com.roblox.client,com.roblox.clien2"
+        android:textColor="#FFFFFF"
+        android:textColorHint="#888888"
+        android:backgroundTint="#00E676"
+        android:layout_marginBottom="15dp"/>
+
+    <EditText
+        android:id="@+id/etScript"
+        android:layout_width="match_parent"
+        android:layout_height="150dp"
+        android:hint="كود السكربت (Autoexec)"
+        android:gravity="top"
+        android:textColor="#FFFFFF"
+        android:textColorHint="#888888"
+        android:background="#1E1E1E"
+        android:padding="10dp"
+        android:layout_marginBottom="20dp"/>
+
+    <Button
+        android:id="@+id/btnStart"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        android:text="تشغيل البوت في الخلفية"
+        android:backgroundTint="#00E676"
+        android:textColor="#000000"
+        android:textStyle="bold"
+        android:textSize="16sp"/>
+</LinearLayout>
