@@ -88,7 +88,7 @@ public class AccountManagerService extends Service {
                         launchInFloatingWindow(pkg);
                     }
                 }
-                handler.postDelayed(this, 15000);
+                handler.postDelayed(this, 45000);
             }
         };
         handler.post(runnable);
