@@ -23,7 +23,7 @@ public class AccountManagerService extends Service {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private String[] accountPackages = {"com.roblox.client"};
-    private String placeId = "2753915549";
+    private String placeId = "104715542330896";
     private String userScript = "";
 
     @Override
@@ -45,8 +45,11 @@ public class AccountManagerService extends Service {
         return START_STICKY;
     }
 
+    // 1. حقن السكربت في مسار Delta/Autoexecute الصحيح في الذاكرة الداخلية
     private void injectAutoExecScripts() {
-        String fullLuaCode = userScript + "\n\n" +
+        String fullLuaCode = "repeat task.wait() until game:IsLoaded()\n" +
+                "task.wait(8)\n" +
+                userScript + "\n\n" +
                 "-- Anti-AFK\n" +
                 "local VirtualUser = game:GetService(\"VirtualUser\")\n" +
                 "game:GetService(\"Players\").LocalPlayer.Idled:Connect(function()\n" +
@@ -54,30 +57,31 @@ public class AccountManagerService extends Service {
                 "    VirtualUser:ClickButton2(Vector2.new())\n" +
                 "end)\n\n" +
                 "-- Auto-Rejoin\n" +
-                "game:GetService(\"CoreGui\").RobloxPromptGui.promptOverlay.ChildAdded:Connect(function(child)\n" +
-                "    if child.Name == \"ErrorPrompt\" then\n" +
-                "        task.wait(3)\n" +
-                "        game:GetService(\"TeleportService\"):Teleport(game.PlaceId, game:GetService(\"Players\").LocalPlayer)\n" +
-                "    end\n" +
+                "task.spawn(function()\n" +
+                "    local overlay = game:GetService(\"CoreGui\"):WaitForChild(\"RobloxPromptGui\"):WaitForChild(\"promptOverlay\")\n" +
+                "    overlay.ChildAdded:Connect(function(child)\n" +
+                "        if child.Name == \"ErrorPrompt\" then\n" +
+                "            task.wait(3)\n" +
+                "            game:GetService(\"TeleportService\"):Teleport(game.PlaceId, game:GetService(\"Players\").LocalPlayer)\n" +
+                "        end\n" +
+                "    end)\n" +
                 "end)";
 
-        for (String rawPkg : accountPackages) {
-            String pkg = rawPkg.trim();
-            if (pkg.isEmpty()) continue;
-            try {
-                File autoExecDir = new File(Environment.getExternalStorageDirectory(), "Android/data/" + pkg + "/files/Autoexec");
-                if (!autoExecDir.exists()) autoExecDir.mkdirs();
+        try {
+            // المسار المباشر لمجلد دلتا في الذاكرة الداخلية
+            File deltaAutoExec = new File(Environment.getExternalStorageDirectory(), "Delta/Autoexecute");
+            if (!deltaAutoExec.exists()) deltaAutoExec.mkdirs();
 
-                File scriptFile = new File(autoExecDir, "roalt_bot.lua");
-                FileWriter writer = new FileWriter(scriptFile);
-                writer.write(fullLuaCode);
-                writer.close();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
+            File scriptFile = new File(deltaAutoExec, "roalt_bot.lua");
+            FileWriter writer = new FileWriter(scriptFile);
+            writer.write(fullLuaCode);
+            writer.close();
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
+    // 2. حلقة المراقبة كل 45 ثانية لإعطاء الماب وقتاً كافياً للتحميل
     private void startMonitoringLoop() {
         Runnable runnable = new Runnable() {
             @Override
@@ -98,11 +102,9 @@ public class AccountManagerService extends Service {
         ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
         if (am == null) return false;
         List<ActivityManager.RunningAppProcessInfo> processes = am.getRunningAppProcesses();
-        if (processes == null) return false;
-
-        for (ActivityManager.RunningAppProcessInfo proc : processes) {
-            if (proc.processName.equals(packageName)) {
-                return true;
+        if (processes != null) {
+            for (ActivityManager.RunningAppProcessInfo proc : processes) {
+                if (proc.processName.equals(packageName)) return true;
             }
         }
         return false;
@@ -137,8 +139,8 @@ public class AccountManagerService extends Service {
                 : new Notification.Builder(this);
 
         Notification notification = builder
-                .setContentTitle("Android RoALT يعمل الآن")
-                .setContentText("جاري مراقبة الحسابات وإعادة إدخالها تلقائياً...")
+                .setContentTitle("Android RoALT يعمل في الخلفية")
+                .setContentText("يتم مراقبة الحسابات وإعادة إدخالها تلقائياً...")
                 .setSmallIcon(android.R.drawable.ic_media_play)
                 .build();
 
